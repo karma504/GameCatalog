@@ -1,0 +1,6 @@
+{% if age_is_guest %}
+<div class="msg info" role="note">
+  {% if user.is_authenticated %}У профілі не вказано дату народження, тому показано ігри {{ age_limit }}+.{% else %}Показано ігри {{ age_limit }}+.{% endif %}
+  {% if not user.is_authenticated %}<a href="{% url 'catalog_game:login' %}">Увійдіть</a>, щоб бачити ігри, доступні за вашим віком.{% else %}<a href="{% url 'catalog_game:profile' %}?edit=profile">Вкажіть дату народження</a>, щоб побачити більше ігор.{% endif %}
+</div>
+{% endif %}

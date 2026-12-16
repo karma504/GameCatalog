@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+
+.venv/
+venv/
+
+.env
+.env.*
+!.env.example
+
+*.sqlite3
+*.db
+<<<<<<< Updated upstream
+db.sqlite3
+=======
+
+.idea/
+.vscode/
+
+schema.sql
+>>>>>>> Stashed changes
