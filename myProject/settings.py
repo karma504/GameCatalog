@@ -79,6 +79,8 @@ MIDDLEWARE = [
     "catalog_game.middleware.RequestTimingMiddleware",
 ]
 
+if not DEBUG:
+    MIDDLEWARE.insert(0, "whitenoise.middleware.WhiteNoiseMiddleware")
 ROOT_URLCONF = "myProject.urls"
 
 TEMPLATES = [
@@ -136,7 +138,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
-
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 EMAIL_PORT = env_int("EMAIL_PORT", 587)
