@@ -53,11 +53,20 @@ docker compose up --build
 - Зупинити: `docker compose down`. **Дані бази лишаються** у volume `db_data`, після `docker compose up -d` усе на місці.
 - `docker compose down -v` **видаляє й volume** — база зникає повністю. Наступний `up` створить порожню базу з нуля (знову виконається `01-schema.sql` і міграції).
 
+### «Продакшн»-варіант (gunicorn)
+
+```bash
+docker compose -f compose.prod.yml up --build -d
+```
+
+Відмінності від режиму розробки: замість `runserver` працює `gunicorn` (3 воркери), `DJANGO_DEBUG=0` задано примусово, код у контейнер не монтується, `seed_data` не запускається, статику збирає `collectstatic` при старті, а віддає WhiteNoise. У `.env` для такого запуску потрібні справжні `SECRET_KEY`, паролі й `DJANGO_ALLOWED_HOSTS`. Зупинка: `docker compose -f compose.prod.yml down`.
+
 ### Що довелось змінити в проєкті
 
 - `settings.py`: параметри бази (`DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`) тепер обов'язкові й читаються лише з оточення, без літералів; `DEBUG` за замовчуванням вимкнений (`DJANGO_DEBUG=1` вмикає). У контейнері `DB_HOST=db` — це ім'я сервісу, бо `127.0.0.1` усередині контейнера вказував би на сам контейнер.
 - Моделі в проєкті `managed = False`, тож таблиці створює не `migrate`, а SQL-скрипт. Його немає в репозиторії як `schema.sql` (файл у `.gitignore`), тому схему відтворено у `docker/initdb/01-schema.sql`: MySQL виконує його автоматично при першій ініціалізації порожнього volume.
 - Міграції виконуються в `entrypoint.sh` під час старту, а не під час збірки: на етапі збірки бази ще немає. `depends_on` із `condition: service_healthy` чекає на healthcheck бази (`mysqladmin ping`).
+- Для «продакшн»-варіанта додано `gunicorn` і `whitenoise` у `requirements.txt`, `STATIC_ROOT` та підключення WhiteNoise (лише при `DEBUG=0`) у `settings.py`.
 - Додано `.dockerignore`, `.env.example`, `.gitattributes` (щоб `entrypoint.sh` не отримав CRLF на Windows).
 
 ## Запуск без Docker

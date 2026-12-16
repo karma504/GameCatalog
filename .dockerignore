@@ -22,3 +22,5 @@ Dockerfile
 compose*.yml
 .dockerignore
 README.md
+
+staticfiles/

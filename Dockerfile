@@ -35,6 +35,9 @@ RUN --mount=type=bind,from=builder,source=/wheels,target=/wheels \
 # Код — останнім, бо він змінюється найчастіше
 COPY --chown=appuser:appuser . .
 
+# тека для collectstatic (WORKDIR створено від root, appuser не зміг би писати)
+RUN mkdir -p /app/staticfiles && chown appuser:appuser /app/staticfiles
+
 USER appuser
 
 EXPOSE 8000

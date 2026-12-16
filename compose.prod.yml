@@ -1,0 +1,39 @@
+# «Продакшн»-варіант: gunicorn замість runserver, без bind mount, DEBUG вимкнено.
+# Запуск: docker compose -f compose.prod.yml up --build -d
+services:
+  db:
+    image: mysql:8.4
+    restart: always
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:?Задайте DB_NAME у .env}
+      MYSQL_USER: ${DB_USER:?Задайте DB_USER у .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD у .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Задайте DB_ROOT_PASSWORD у .env}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  web:
+    build: .
+    restart: always
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      # значення тут мають пріоритет над .env
+      DJANGO_DEBUG: "0"
+      SEED_ON_START: "0"
+      COLLECTSTATIC: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["gunicorn", "myProject.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
+
+volumes:
+  db_data:

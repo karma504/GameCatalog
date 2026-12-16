@@ -11,4 +11,9 @@ if [ "${SEED_ON_START:-0}" = "1" ]; then
     python manage.py seed_data
 fi
 
+if [ "${COLLECTSTATIC:-0}" = "1" ]; then
+    echo "Збираю статику (collectstatic)..."
+    python manage.py collectstatic --noinput
+fi
+
 exec "$@"
