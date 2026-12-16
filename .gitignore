@@ -10,14 +10,9 @@ venv/
 
 *.sqlite3
 *.db
-<<<<<<< Updated upstream
-db.sqlite3
-=======
+schema.sql
 
 .idea/
 .vscode/
-
-schema.sql
->>>>>>> Stashed changes
 
 staticfiles/
