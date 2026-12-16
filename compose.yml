@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:?Задайте DB_NAME у .env}
+      MYSQL_USER: ${DB_USER:?Задайте DB_USER у .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD у .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Задайте DB_ROOT_PASSWORD у .env}
+    volumes:
+      - db_data:/var/lib/mysql
+      # скрипти виконуються лише при першій ініціалізації порожнього тому
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # $$ — змінну підставить shell у контейнері, а не Compose.
+      # -h 127.0.0.1 (не localhost): тимчасовий сервер ініціалізації слухає лише сокет,
+      # тому TCP-перевірка не дає «зеленого» статусу раніше часу.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      # лише для розробки: зміни коду підхоплюються без перезбірки образу
+      - .:/app
+
+volumes:
+  db_data:
