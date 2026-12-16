@@ -164,8 +164,4 @@ GUEST_AGE_LIMIT = env_optional_int("GUEST_AGE_LIMIT")
 
 
 
-if "test" in sys.argv:
-    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
-    MIGRATION_MODULES = {"catalog_game": None}
-    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
-TEST_RUNNER = "catalog_game.testing.UnmanagedModelTestRunner"
+
